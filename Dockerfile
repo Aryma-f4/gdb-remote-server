@@ -1,25 +1,27 @@
 FROM ubuntu:22.04
 
 # 1. Install dependencies
-# 'gdb' and 'gdbserver' are added as backups.
-# 'libstdc++6' and 'libgcc1' are often required by the debug server.
-# 'openssh-server' is useful if you need a raw shell later.
+# Added 'file', 'net-tools' for debugging.
+# Added 'libglib2.0-0', 'libssl-dev' which modern IDA servers often need.
 RUN apt-get update && apt-get install -y \
     libstdc++6 \
     libgcc1 \
     libc6 \
+    libglib2.0-0 \
+    openssl \
     gdb \
     gdbserver \
     wget \
     curl \
     nano \
+    file \
+    net-tools \
     && rm -rf /var/lib/apt/lists/*
 
 # 2. Setup work directory
 WORKDIR /debugger
 
-# 3. Copy the IDA Server binary from your repo to the container
-# CHANGED: Using 'linux_server' instead of 'linux_server64'
+# 3. Copy the IDA Server binary
 COPY linux_server .
 
 # 4. Make it executable
@@ -32,5 +34,6 @@ WORKDIR /app
 EXPOSE 23946
 
 # 7. Start the server
-# -P sets the password. Change 'coolify_rocks' to your desired password.
-CMD ["/debugger/linux_server", "-Pcoolify_rocks"]
+# Using unbuffered output to ensure logs show up in Coolify immediately
+ENV PYTHONUNBUFFERED=1
+CMD ["/debugger/linux_server", "-PJ4rvisT0longplzbenerin"]
