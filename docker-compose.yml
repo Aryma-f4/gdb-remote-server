@@ -1,0 +1,26 @@
+services:
+  ida-debugger:
+    build: .
+    container_name: ida-remote-debugger
+    restart: unless-stopped
+    
+    # NETWORKING
+    # We map port 23946 on the Host directly to the Container.
+    # Connect via: gnudebugger.imrnes.team:23946
+    ports:
+      - "23946:23946"
+    
+    # CRITICAL SECURITY CAPABILITIES
+    # These are required for the debugger to attach to processes (ptrace).
+    cap_add:
+      - SYS_PTRACE
+    security_opt:
+      - seccomp:unconfined
+    
+    # OPTIONAL: Persistent storage if you want to keep uploaded binaries across restarts
+    volumes:
+      - ida_binaries:/app
+
+volumes:
+  ida_binaries:
+    name: ida_binaries_data
